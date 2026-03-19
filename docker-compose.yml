@@ -1,0 +1,22 @@
+services:
+  eu-compliance-guard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: eu-compliance-guard:1.0.0
+    container_name: eu-compliance-guard
+    stdin_open: true   # Keep stdin open for MCP STDIO transport
+    tty: false          # No TTY — raw STDIO for JSON-RPC
+    environment:
+      MCP_SERVER_NAME: ${MCP_SERVER_NAME:-eu-compliance-guard}
+      MCP_SERVER_VERSION: ${MCP_SERVER_VERSION:-1.0.0}
+      COMPLIANCE_MAX_SNIPPET_LENGTH: ${COMPLIANCE_MAX_SNIPPET_LENGTH:-50000}
+      COMPLIANCE_LOG_PATH: /logs/audit.log
+    volumes:
+      - compliance-logs:/logs
+    restart: "no"   # MCP servers are short-lived; Cursor restarts them as needed
+
+volumes:
+  compliance-logs:
+    driver: local

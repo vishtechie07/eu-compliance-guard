@@ -1,0 +1,35 @@
+{
+  "name": "EU Compliance Guard",
+  "image": "mcr.microsoft.com/devcontainers/java:21-bullseye",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "21",
+      "installMaven": true,
+      "mavenVersion": "3.9.6"
+    }
+  },
+  "postCreateCommand": "./mvnw --no-transfer-progress dependency:go-offline -q",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vscjava.vscode-spring-boot-dashboard",
+        "pivotal.vscode-spring-boot",
+        "redhat.vscode-yaml",
+        "ms-azuretools.vscode-docker"
+      ],
+      "settings": {
+        "java.configuration.updateBuildConfiguration": "automatic",
+        "editor.formatOnSave": true,
+        "java.format.settings.url": "https://raw.githubusercontent.com/google/styleguide/gh-pages/eclipse-java-google-style.xml"
+      }
+    }
+  },
+  "remoteEnv": {
+    "MCP_SERVER_NAME": "eu-compliance-guard-dev",
+    "MCP_SERVER_VERSION": "dev",
+    "COMPLIANCE_MAX_SNIPPET_LENGTH": "50000"
+  },
+  "forwardPorts": []
+}

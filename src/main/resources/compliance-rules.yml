@@ -1,0 +1,185 @@
+compliance:
+  rules:
+
+    # ── Rule 1: Spain Veri*Factu ─────────────────────────────────────────────
+    - id: VERIFACTU
+      name: "Spain Veri*Factu"
+      regulation: "Spanish Royal Decree RD 1007/2023"
+      severity: ERROR
+      triggerPatterns:
+        - "invoice"
+      useRegex: false
+      safetyPatterns:
+        - "hash_chain"
+        - "qr_code"
+      regions: []
+      message: "❌ Veri*Factu Violation: Invoice found without hash_chain or qr_code. Spanish RD 1007/2023 mandates cryptographic chaining and QR on all invoices."
+      explanation: "Spain's Veri*Factu regulation (RD 1007/2023) requires all electronic invoices to include a cryptographic hash chain linking each invoice to the previous one, plus a QR code for AEAT tax authority verification. Mandatory for all taxpayers from 2026."
+      remediationHint: "Add hash_chain (SHA-256 of the previous invoice) and qr_code (AEAT-compliant QR) fields to every invoice object and handler."
+
+    # ── Rule 2: EU AI Act ────────────────────────────────────────────────────
+    - id: AI_ACT
+      name: "EU AI Act High-Risk"
+      regulation: "EU AI Act (Regulation 2024/1689), Article 9"
+      severity: ERROR
+      triggerPatterns:
+        - "biometric"
+        - "facial_recognition"
+      useRegex: false
+      safetyPatterns:
+        - "consent_log"
+      regions: []
+      message: "❌ AI Act High Risk: Biometric or facial_recognition usage detected without consent_log. EU AI Act Art. 9 mandates explicit consent logging for high-risk AI systems."
+      explanation: "The EU AI Act classifies biometric identification and facial recognition as high-risk AI (Annex III). Article 9 requires a comprehensive risk management system, including explicit consent logging capturing the data subject identity, purpose, legal basis, and timestamp."
+      remediationHint: "Record a consent_log entry before any biometric or facial_recognition processing. Include: userId, purpose, timestamp, and legalBasis. Persist logs for the minimum retention period required."
+
+    # ── Rule 3: Cyber Resilience Act ─────────────────────────────────────────
+    - id: CRA
+      name: "Cyber Resilience Act"
+      regulation: "EU Cyber Resilience Act 2024, Article 11"
+      severity: WARNING
+      triggerPatterns:
+        - "vulnerability"
+      useRegex: false
+      safetyPatterns:
+        - "ENISA_report"
+      regions: []
+      message: "⚠️ CRA Alert: Mandatory 24h reporting required. vulnerability found without ENISA_report reference. CRA Art. 11 requires manufacturers to notify ENISA within 24 hours of exploitation."
+      explanation: "The EU Cyber Resilience Act Article 11 requires manufacturers of products with digital elements to notify ENISA of actively exploited vulnerabilities within 24 hours of becoming aware. Covers all connected products sold in the EU from 2027."
+      remediationHint: "Submit an ENISA_report reference alongside any vulnerability detection or handling code. Include: CVE ID (if known), severity, affected components, and a timestamp. Use ENISA's vulnerability disclosure API."
+
+    # ── Rule 4: European Accessibility Act ───────────────────────────────────
+    - id: EAA
+      name: "European Accessibility Act"
+      regulation: "EU Directive 2019/882 (EAA) / WCAG 2.1 AA"
+      severity: WARNING
+      triggerPatterns:
+        - "button"
+      useRegex: false
+      safetyPatterns:
+        - "aria-label"
+        - "aria-labelledby"
+      regions: []
+      message: "⚠️ EAA Violation: WCAG 2.1 AA compliance failed. button element detected without aria-label or aria-labelledby. EAA (EU 2019/882) requires accessible UI components for all digital products from 2025."
+      explanation: "The European Accessibility Act (EU 2019/882) requires all digital products and services sold in the EU to comply with WCAG 2.1 Level AA from June 2025. Interactive elements such as buttons must have accessible names so screen readers can identify their purpose."
+      remediationHint: "Add aria-label='Descriptive action text' or aria-labelledby='heading-element-id' to all button elements. For icon-only buttons, aria-label is mandatory."
+
+    # ── Rule 5: GDPR 2026 (Germany) ──────────────────────────────────────────
+    - id: GDPR_DE
+      name: "GDPR 2026 Germany"
+      regulation: "GDPR (EU 2016/679) Art. 25 — German DPA (BfDI) 2026 enforcement"
+      severity: WARNING
+      triggerPatterns:
+        - "personal_data"
+      useRegex: false
+      safetyPatterns:
+        - "PrivacyByDesign"
+      regions:
+        - "Germany"
+      message: "⚠️ DE Liability Risk: GDPR responsibility shift. personal_data usage in region 'Germany' detected without PrivacyByDesign controls. GDPR Art. 25 & 2026 DE enforcement guidance impose direct controller liability."
+      explanation: "Germany's BfDI 2026 enforcement guidance reinforces GDPR Article 25, making controllers directly liable if personal_data is processed without demonstrable Privacy-by-Design and Privacy-by-Default controls. Applies to all companies processing German residents' data."
+      remediationHint: "Wrap personal_data operations with PrivacyByDesign controls: apply data minimisation, pseudonymisation, and least-privilege access restrictions before any storage or processing."
+
+    # ── Rule 6: Italian Cloud Sovereignty ────────────────────────────────────
+    - id: CLOUD_IT
+      name: "Italian Cloud Sovereignty"
+      regulation: "Italian ACN Cloud Strategy 2022-2026"
+      severity: WARNING
+      triggerPatterns:
+        - "us-east-[12]"
+        - "us-west-[12]"
+        - "ap-southeast-[12]"
+        - "ap-northeast-[123]"
+        - "ap-south-[12]"
+        - "sa-east-1"
+        - "ca-central-[12]"
+        - "af-south-1"
+        - "me-south-1"
+        - "me-central-1"
+      useRegex: true
+      safetyPatterns: []
+      regions:
+        - "Italy"
+      message: "⚠️ Italian Sovereignty Warning: Use EU-isolated clouds. Non-EU cloud region detected for region 'Italy'. Italian ACN Cloud Strategy mandates data residency in EU-certified cloud regions."
+      explanation: "Italy's ACN (Agenzia per la Cybersicurezza Nazionale) Cloud Strategy requires public administration and regulated services to use only EU-certified cloud regions. Non-EU regions such as us-east-*, us-west-*, ap-*, and sa-* violate data sovereignty and residency requirements."
+      remediationHint: "Use EU-certified cloud regions: eu-west-1, eu-west-2, eu-west-3, eu-central-1, eu-central-2, or eu-north-1. Alternatively, use ACN-qualified Italian cloud providers (e.g. Leonardo, Tim Enterprise)."
+
+    # ── Rule 7: NIS2 Directive ────────────────────────────────────────────────
+    - id: NIS2
+      name: "NIS2 Directive"
+      regulation: "EU NIS2 Directive (2022/2555), Article 21"
+      severity: WARNING
+      triggerPatterns:
+        - "network_access"
+        - "system_access"
+        - "remote_access"
+        - "privileged_access"
+      useRegex: false
+      safetyPatterns:
+        - "incident_response"
+        - "access_control"
+      regions: []
+      message: "⚠️ NIS2 Alert: Network or system access code detected without incident_response or access_control reference. NIS2 Art. 21 mandates cybersecurity risk management for essential and important entities."
+      explanation: "The NIS2 Directive (2022/2555) requires essential and important entities (energy, transport, health, digital infrastructure) to implement risk-based cybersecurity measures. Article 21 covers incident handling, access control, and supply chain security. Transposed into national law by October 2024."
+      remediationHint: "Add incident_response handler references and access_control policy checks around all network_access, system_access, remote_access, and privileged_access operations. Document procedures for the mandatory 24-72h incident reporting timeline."
+
+    # ── Rule 8: Digital Operational Resilience Act (DORA) ────────────────────
+    - id: DORA
+      name: "Digital Operational Resilience Act"
+      regulation: "EU DORA (Regulation 2022/2554), Article 11"
+      severity: WARNING
+      triggerPatterns:
+        - "payment"
+        - "financial_transaction"
+        - "trading"
+        - "settlement"
+      useRegex: false
+      safetyPatterns:
+        - "resilience_test"
+        - "ict_risk"
+        - "continuity_plan"
+      regions: []
+      message: "⚠️ DORA Alert: Financial operation detected without resilience testing reference. DORA Art. 11 mandates digital operational resilience testing for all financial entities in the EU."
+      explanation: "DORA (Digital Operational Resilience Act) applies to banks, investment firms, payment institutions, and insurance companies in the EU. Article 11 requires regular digital operational resilience testing — including threat-led penetration testing — for all ICT systems supporting financial operations. Applicable from January 2025."
+      remediationHint: "Add resilience_test coverage for all financial operations. Reference ict_risk assessments (risk identification, classification) and continuity_plan documentation (RTO/RPO targets) in code and infrastructure configs."
+
+    # ── Rule 9: France CNIL Cookie Consent ───────────────────────────────────
+    - id: CNIL_FR
+      name: "France CNIL Cookie Consent"
+      regulation: "French CNIL Guidelines 2021 / ePrivacy Directive 2002/58/EC"
+      severity: WARNING
+      triggerPatterns:
+        - "cookie"
+        - "tracker"
+        - "analytics"
+        - "pixel"
+      useRegex: false
+      safetyPatterns:
+        - "consent_banner"
+        - "cookie_consent"
+        - "opt_in"
+      regions:
+        - "France"
+      message: "⚠️ CNIL Warning: Cookie or tracking code detected without consent_banner reference in region 'France'. French CNIL guidelines require explicit opt-in consent before setting non-essential cookies."
+      explanation: "France's CNIL (Commission Nationale de l'Informatique et des Libertés) guidelines require explicit opt-in consent before setting non-essential cookies (analytics, advertising, tracking pixels). Consent must be freely given, specific, informed, and as easy to withdraw as to give. CNIL enforces fines up to €150,000 per breach."
+      remediationHint: "Implement a consent_banner with explicit opt_in before initialising any cookie, tracker, analytics, or pixel code. Provide equal prominence to accept and decline buttons. Record cookie_consent with timestamp and version."
+
+    # ── Rule 10: eIDAS 2.0 Digital Identity ──────────────────────────────────
+    - id: EIDAS2
+      name: "eIDAS 2.0 Digital Identity"
+      regulation: "EU eIDAS 2.0 (Regulation 2024/1183), Article 45"
+      severity: WARNING
+      triggerPatterns:
+        - "digital_identity"
+        - "eidas"
+        - "digital_signature"
+        - "electronic_seal"
+      useRegex: false
+      safetyPatterns:
+        - "qualified_trust_service"
+        - "trust_anchor"
+        - "qualified_certificate"
+      regions: []
+      message: "⚠️ eIDAS 2.0 Alert: Digital identity or signature flow detected without qualified trust service reference. eIDAS 2.0 Art. 45 requires reliance on EU-recognised qualified trust service providers."
+      explanation: "eIDAS 2.0 (Regulation 2024/1183) extends the original eIDAS framework with the European Digital Identity Wallet (EUDI Wallet). Article 45 mandates that digital identity flows and electronic signatures rely on qualified trust service providers (QTSPs) listed in EU Trusted Lists. Affects all public and private online services with user authentication."
+      remediationHint: "Reference a qualified_trust_service provider from the EU Trusted List (https://esignature.ec.europa.eu/efda/). Use a qualified_certificate for electronic signatures. Establish trust_anchor to an EU-recognised QTSP for all digital_identity and digital_signature operations."

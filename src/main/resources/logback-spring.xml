@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!--
+        Reads the log path from Spring Environment (compliance-rules.yml or env var).
+        Falls back to ~/.eu-compliance-guard/audit.log if the property is absent.
+        The ${user.home} is resolved by Logback as a Java system property.
+    -->
+    <springProperty scope="context" name="LOG_FILE"
+                    source="compliance.audit.log-path"
+                    defaultValue="${user.home}/.eu-compliance-guard/audit.log"/>
+
+    <!--
+        Rolling file appender — writes ONLY to disk.
+        No console/STDOUT appender is defined: this is critical to prevent
+        STDIO stream corruption when Cursor communicates with the MCP server.
+    -->
+    <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE}</file>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_FILE}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>7</maxHistory>
+            <totalSizeCap>100MB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <!--
+        Our application package logs at INFO to the file appender.
+        additivity="false" prevents propagation to the root logger (and any console appender).
+    -->
+    <logger name="com.eu.compliance" level="INFO" additivity="false">
+        <appender-ref ref="ROLLING_FILE"/>
+    </logger>
+
+    <!--
+        Root logger is completely OFF — no third-party logging noise on any stream.
+        Spring Boot's logging.level.root=OFF in application.properties reinforces this.
+    -->
+    <root level="OFF"/>
+
+</configuration>
